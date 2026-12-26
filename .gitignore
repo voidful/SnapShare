@@ -2,6 +2,8 @@
 
 # dependencies
 /website/node_modules
+/website/build/
+/website/coverage/
 /.pnp
 .pnp.js
 

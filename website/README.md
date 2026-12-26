@@ -1,71 +1,30 @@
 # SnapShare web app
 
-Run `npm ci` here, then follow the [two-tab demo and phone pairing guide](../README.md).
-For a local text-only trial open `/SnapShare/?demo` on the development server.
+Use Node 22.13+ on the 22.x line or Node 24 LTS. From this directory run
+`npm ci` followed by `npm start`. The Vite development server listens on
+`127.0.0.1:3000`. If that port is occupied, set `PORT` before starting it.
 
-## Available Scripts
+Try the [offline pairing demo](http://127.0.0.1:3000/SnapShare/?demo)
+in a single browser profile. Open the sender tab from the receiver and try
+sending a short note. The [project guide](../README.md) explains real-device
+pairing, support for phone controllers and network requirements.
 
-In the project directory, you can run:
+## Test
 
-### `npm start`
+- `npm test` runs the Vitest suite once. `npm test -- --watch` watches for edits.
+- The previous CI invocation `npm test -- --watch=false --runInBand` also works.
+- `npm run test:build` builds both hosting profiles in temporary directories,
+  checks the paths and existence of the files referenced by each HTML entry,
+  then removes only the temporary builds.
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000/SnapShare/?demo](http://localhost:3000/SnapShare/?demo) to view it in the browser.
+## Build
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+`npm run build` writes `build/` for hosting under `/SnapShare/`. Serve the
+complete directory at that path. For a server at the domain root, including
+the Docker image, run `PUBLIC_URL=/ npm run build`. Set `BUILD_PATH` for a
+dedicated alternate destination. Vite clears the default build directory
+between builds. Use a fresh directory for custom output.
 
-### `npm test`
-
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
-
-### Analyzing the Bundle Size
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
-
-### Making a Progressive Web App
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
-
-### Advanced Configuration
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
-
-### Deployment
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
-
-### `npm run build` fails to minify
-
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+The source entry is `index.html`. Vite copies static icons and the web app
+manifest from `public/`. Static output is generated locally. The existing
+GitHub Pages publish script is separate from a build.

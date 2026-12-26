@@ -1,15 +1,16 @@
+import { vi } from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
 // Mock the usePeer hook directly
-jest.mock('./hooks/usePeer', () => ({
+vi.mock('./hooks/usePeer', () => ({
   usePeer: () => ({
     peerId: 'mock-peer-id',
     connected: false,
     error: null,
-    sendData: jest.fn(),
-    onData: jest.fn(),
+    sendData: vi.fn(),
+    onData: vi.fn(),
   }),
 }));
 

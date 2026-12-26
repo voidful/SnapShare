@@ -6,7 +6,7 @@ uses React, PeerJS and WebRTC. It does not need a local Flask or Socket.IO backe
 
 ## Try text sharing on one computer
 
-From a checkout, use Node.js 22 and npm. This starts a local development server.
+From a checkout, use Node.js 22.13+ on the 22.x line or Node.js 24 LTS and npm.
 
 ```sh
 cd website
@@ -14,8 +14,8 @@ npm ci
 npm start
 ```
 
-1. Open [the receiving tab](http://localhost:3000/SnapShare/?demo). If the server
-   chose another port, append `?demo` to the URL printed by the server.
+1. Open [the receiving tab](http://127.0.0.1:3000/SnapShare/?demo). If port 3000 is in use,
+   run `PORT=3001 npm start` and append `?demo` to the URL printed by Vite.
 2. Click **開啟傳送分頁** (open sender). Keep both tabs open in the **same browser
    profile**. The demo only uses BroadcastChannel inside this origin. It does not
    contact a PeerJS server or pair a phone.
@@ -38,8 +38,10 @@ sender tab to return to the pairing screen. Refreshing a tab can discard unsaved
 ## Pair two devices
 
 Open the computer page **without** `?demo`, using a URL the phone can reach.
-For development on a trusted LAN, use the computer's network address on both devices,
-for example `http://192.168.1.23:3000/SnapShare/` with your own address and port.
+The local development server listens on loopback by default. For a test on a trusted
+LAN only, bind to the computer's LAN address with `npm start -- --host 192.168.1.23`
+and open `http://192.168.1.23:3000/SnapShare/` on the computer. Substitute your own
+LAN address in both places. Stop the development server when finished.
 Use HTTPS for a hosted site. A phone's `localhost` points to the phone itself.
 
 1. Leave the computer page open and scan the QR code with your phone, or open the
@@ -62,9 +64,10 @@ without `?demo` to pair a phone. Stop the service with `docker compose down`.
 
 ## Development
 
-Inside `website/`, run `npm test -- --watch=false --runInBand`. The default production
-build targets `/SnapShare/`. Use `PUBLIC_URL=/ npm run build` for a web server at the root.
-Set `BUILD_PATH` to a separate output directory to leave a checked-in `build/` untouched.
+Inside `website/`, run `npm test` for the UI and transport tests, then
+`npm run test:build` for both hosting paths. `npm run build` generates `build/`
+for `/SnapShare/`. Use `PUBLIC_URL=/ npm run build` to serve at the root.
+See [the web app guide](website/README.md) for custom output paths and CI options.
 
 ## License ![PyPI - License](https://img.shields.io/github/license/voidful/SnapShare)
 

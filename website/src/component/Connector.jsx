@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import QRCode from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 import { buildConnectionUrl } from '../utils/utils';
 import LiquidLoader from './LiquidLoader';
 import './liquid.css';
@@ -57,7 +57,7 @@ function Connector({ peerId, demo, error }) {
                 <div className="controller-header" style={{ marginBottom: '1.5rem' }}>
                     <img
                         alt="SnapShare Logo"
-                        src={process.env.PUBLIC_URL + '/logo512.png'}
+                        src={import.meta.env.BASE_URL + 'logo512.png'}
                     />
                     <h2>SnapShare</h2>
                 </div>
@@ -79,7 +79,7 @@ function Connector({ peerId, demo, error }) {
                         ) : (
                             <>
                                 <div className="qr-container" style={{ margin: '0 auto' }}>
-                                    <QRCode value={connectionUrl} size={180} renderAs="svg" />
+                                    <QRCodeSVG value={connectionUrl} size={180} />
                                 </div>
                                 <p>手機掃碼，選「文字」再按「傳送文字」。</p>
                             </>

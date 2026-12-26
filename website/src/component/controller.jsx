@@ -130,7 +130,7 @@ function Controller({ connected, error, sendData, onData, demo }) {
                 <div className="controller-header">
                     <img
                         alt="SnapShare Logo"
-                        src={process.env.PUBLIC_URL + '/logo512.png'}
+                        src={import.meta.env.BASE_URL + 'logo512.png'}
                     />
                     <h2>SnapShare</h2>
                 </div>

@@ -1,3 +1,5 @@
+import { webcrypto } from 'node:crypto';
+import { vi } from 'vitest';
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ReceivedNote, useNoteDelivery } from './Notes';
@@ -8,7 +10,7 @@ function Composer(props) {
 }
 
 function compose() {
-    const sendData = jest.fn(() => true);
+    const sendData = vi.fn(() => true);
     let receive;
     const onData = callback => {
         receive = callback;
@@ -24,11 +26,11 @@ function compose() {
 
 beforeAll(() => {
     if (!window.crypto?.getRandomValues) {
-        Object.defineProperty(window, 'crypto', { value: require('crypto').webcrypto });
+        Object.defineProperty(window, 'crypto', { value: webcrypto });
     }
 });
 
-afterEach(() => jest.useRealTimers());
+afterEach(() => vi.useRealTimers());
 
 test('the connection URL keeps the deployment path and drops unrelated fragments', () => {
     window.history.replaceState(null, '', '/SnapShare/?old=1#details');
@@ -63,14 +65,14 @@ test('only a matching receipt acknowledges text or clears the draft', () => {
 });
 
 test('a failed send, missing confirmation or late reply keeps the draft for retry', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { field, send, sendData, change, ack } = compose();
     change('draft');
     sendData.mockReturnValueOnce(false);
     fireEvent.click(send);
     expect(screen.getByRole('status')).toHaveTextContent('傳送失敗');
     fireEvent.click(send);
-    act(() => { jest.advanceTimersByTime(6100); });
+    act(() => { vi.advanceTimersByTime(6100); });
     expect(screen.getByRole('status')).toHaveTextContent('未收到確認');
     fireEvent.click(send);
     ack(sendData.mock.calls[1][0].id);
@@ -81,7 +83,7 @@ test('a failed send, missing confirmation or late reply keeps the draft for retr
 });
 
 test('the receiver renders literal text, acknowledges clear, and accepts legacy messages', () => {
-    const sendData = jest.fn();
+    const sendData = vi.fn();
     const { rerender } = render(<ReceivedNote note={{ text: '<b>plain</b>' }} sendData={sendData} />);
     expect(screen.getByText('<b>plain</b>')).toBeVisible();
     expect(sendData).not.toHaveBeenCalled();
