@@ -160,3 +160,41 @@
 .glass-panel.error .liquid-spinner::after {
     background: linear-gradient(45deg, transparent, transparent 40%, #ff6b6b);
 }
+.glass-panel.demo-panel {
+    background: rgba(11, 42, 50, 0.85);
+    box-sizing: border-box;
+    width: min(92%, 420px);
+    padding: clamp(1rem, 4vw, 2rem);
+    color: white;
+    line-height: 1.55;
+    font-size: 1rem;
+}
+
+.demo-panel .qr-container {
+    padding: 0.9rem;
+    line-height: 0;
+}
+
+.demo-panel .pair-link, .pair-action {
+    display: block;
+    margin: 0.65rem auto;
+    font: inherit;
+    box-sizing: border-box;
+    border-radius: 0.75rem;
+    padding: 0.7rem;
+    width: 100%;
+    border: 0;
+    color: #0f3038;
+}
+
+.pair-action {
+    background-color: #76f5b3;
+    text-decoration: none;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.demo-link {
+    color: #caffea;
+    text-underline-offset: 0.2em;
+}

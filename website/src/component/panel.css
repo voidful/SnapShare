@@ -287,8 +287,10 @@
     position: absolute;
     top: 20px;
     right: 20px;
-    max-width: 300px;
-    background-color: rgba(255, 255, 255, 0.9);
+    box-sizing: border-box;
+    max-width: min(430px, calc(100vw - 40px));
+    background: white;
+    text-align: start;
     padding: 15px;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -296,7 +298,6 @@
     line-height: 1.5;
     z-index: 1001;
     /* Above browser-iframe (z-index 10) */
-    white-space: pre-wrap;
     color: #333;
 }
 
@@ -322,4 +323,29 @@
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.notes-overlay .note-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 48vh;
+    overflow: auto;
+    text-align: start;
+    user-select: text;
+}
+
+.notes-overlay button {
+    cursor: pointer;
+    padding: 0.6rem 0.9rem;
+    margin: 0.65rem 0 0.25rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: #154447;
+    color: white;
+    font: inherit;
+}
+
+.demo-panel .notes-overlay {
+    position: static;
+    max-width: 100%;
 }

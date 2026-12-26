@@ -1,5 +1,6 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import './controller.css';
+import { useNoteDelivery } from './Notes';
 import LiquidLoader from './LiquidLoader';
 
 /**
@@ -10,10 +11,10 @@ import LiquidLoader from './LiquidLoader';
  * - draw: Draw annotations on computer screen (with Screen Mirroring)
  * - notes: Display notes overlay on computer
  */
-function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
-    const [mode, setMode] = useState('presentation'); // Default to presentation mode
+function Controller({ connected, error, sendData, onData, demo }) {
+    const [mode, setMode] = useState(demo ? 'notes' : 'presentation');
     const [linkValue, setLinkValue] = useState('');
-    const [notesValue, setNotesValue] = useState('');
+    const notes = useNoteDelivery({ connected, onData, sendData });
     const [sent, setSent] = useState(false);
 
     // Draw Mode State
@@ -34,23 +35,6 @@ function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
             setLinkValue('');
         }
     }, [sendData, linkValue]);
-
-    // Notes mode handlers
-    const handleNotesChange = useCallback((event) => {
-        setNotesValue(event.target.value);
-    }, []);
-
-    const handleNotesSend = useCallback(() => {
-        if (sendData({ type: 'notes', text: notesValue })) {
-            setSent(true);
-            setTimeout(() => setSent(false), 2000);
-        }
-    }, [sendData, notesValue]);
-
-    const handleClearNotes = useCallback(() => {
-        sendData({ type: 'notes', text: '' });
-        setNotesValue('');
-    }, [sendData]);
 
     // Presentation mode handlers
     const sendKeyPress = useCallback((key) => {
@@ -111,11 +95,12 @@ function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
         return (
             <LiquidLoader
                 title="連線失敗"
-                subtitle="請重新掃描 QR Code"
+                subtitle={demo ? '回到接收分頁，重新開啟傳送分頁。' : '請重新掃描 QR Code'}
                 error={true}
             >
                 <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>
                     {error}
+                    <p><button className="pair-action" onClick={() => window.location.reload()}>重新連線</button></p>
                 </div>
             </LiquidLoader>
         );
@@ -126,8 +111,10 @@ function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
         return (
             <LiquidLoader
                 title="正在連線..."
-                subtitle="正在與電腦建立連線"
-            />
+                subtitle={demo ? '請保持原本的接收分頁開啟，一次只能連一個傳送分頁。' : '請確認電腦的配對畫面仍在。'}
+            >
+                <button className="pair-action" onClick={() => window.location.reload()}>重新連線</button>
+            </LiquidLoader>
         );
     }
 
@@ -143,53 +130,36 @@ function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
                 <div className="controller-header">
                     <img
                         alt="SnapShare Logo"
-                        src="https://raw.githubusercontent.com/voidful/SnapShare/master/website/public/logo512.png"
+                        src={process.env.PUBLIC_URL + '/logo512.png'}
                     />
                     <h2>SnapShare</h2>
                 </div>
 
                 <div className="controller-status connected">
                     <span>✓</span>
-                    <span>已連線到電腦</span>
+                    <span>{demo ? '本機試用 · 已連線到接收分頁' : '已連線到電腦'}</span>
                 </div>
 
                 {/* Mode Tabs */}
                 <div className="mode-tabs">
-                    <button
-                        className={`mode-tab ${mode === 'presentation' ? 'active' : ''}`}
-                        onClick={() => setMode('presentation')}
-                        title="簡報控制"
-                    >
-                        🎮
-                    </button>
-                    <button
-                        className={`mode-tab ${mode === 'mouse' ? 'active' : ''}`}
-                        onClick={() => setMode('mouse')}
-                        title="滑鼠觸控板"
-                    >
-                        🖱️
-                    </button>
-                    <button
-                        className={`mode-tab ${mode === 'draw' ? 'active' : ''}`}
-                        onClick={() => setMode('draw')}
-                        title="螢幕畫筆"
-                    >
-                        ✏️
-                    </button>
-                    <button
-                        className={`mode-tab ${mode === 'link' ? 'active' : ''}`}
-                        onClick={() => setMode('link')}
-                        title="開啟連結"
-                    >
-                        🔗
-                    </button>
-                    <button
-                        className={`mode-tab ${mode === 'notes' ? 'active' : ''}`}
-                        onClick={() => setMode('notes')}
-                        title="簡報筆記"
-                    >
-                        📝
-                    </button>
+                    {[
+                        ['presentation', '簡報控制', '🎮', '簡報'],
+                        ['mouse', '滑鼠觸控板', '🖱️', '滑鼠'],
+                        ['draw', '螢幕畫筆', '✏️', '畫筆'],
+                        ['link', '開啟連結', '🔗', '連結'],
+                        ['notes', '簡報筆記', '📝', '文字']
+                    ].filter(([id]) => !demo || id === 'notes').map(([id, title, icon, label]) => (
+                        <button
+                            key={id}
+                            className={mode === id ? 'mode-tab active' : 'mode-tab'}
+                            aria-pressed={mode === id}
+                            onClick={() => setMode(id)}
+                            title={title}
+                        >
+                            <span aria-hidden="true">{icon}</span>
+                            {label}
+                        </button>
+                    ))}
                 </div>
 
                 {/* Presentation Mode */}
@@ -389,34 +359,7 @@ function Controller({ connected, error, sendData, onIncomingCall, peerId }) {
                     </form>
                 )}
 
-                {/* Notes Mode */}
-                {mode === 'notes' && (
-                    <div className="notes-mode">
-                        <textarea
-                            className="notes-input"
-                            placeholder="輸入筆記或註解，會顯示在電腦畫面上..."
-                            value={notesValue}
-                            onChange={handleNotesChange}
-                        />
-
-                        {sent && (
-                            <div className="sent-message">✓ 筆記已同步到電腦</div>
-                        )}
-
-                        <div className="notes-buttons">
-                            <button className="btn" type="button" onClick={handleNotesSend}>
-                                📤 顯示筆記
-                            </button>
-                            <button
-                                className="btn secondary"
-                                type="button"
-                                onClick={handleClearNotes}
-                            >
-                                🗑️ 清除
-                            </button>
-                        </div>
-                    </div>
-                )}
+                {mode === 'notes' && notes}
             </div>
         </div>
     );

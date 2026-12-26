@@ -8,10 +8,12 @@ import './liquid.css';
  * Connector component - displays QR code for phone to scan
  * Shows connection status with Liquid Glass design
  */
-function Connector({ peerId, connected, error }) {
+function Connector({ peerId, demo, error }) {
     const connectionUrl = useMemo(() => {
-        return peerId ? buildConnectionUrl(peerId) : '';
-    }, [peerId]);
+        return peerId ? buildConnectionUrl(peerId, demo) : '';
+    }, [peerId, demo]);
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    const tryDemo = <a className="demo-link" href="?demo">用兩個分頁試傳文字</a>;
 
     // Error State
     if (error) {
@@ -23,6 +25,8 @@ function Connector({ peerId, connected, error }) {
             >
                 <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.9rem' }}>
                     {error}
+                    <p><button className="pair-action" onClick={() => window.location.reload()}>重新連線</button></p>
+                    {!demo && tryDemo}
                 </div>
             </LiquidLoader>
         );
@@ -33,8 +37,10 @@ function Connector({ peerId, connected, error }) {
         return (
             <LiquidLoader
                 title="SnapShare"
-                subtitle="正在初始化連線 ID..."
-            />
+                subtitle={demo ? '正在準備接收分頁…' : '正在取得配對代碼…'}
+            >
+                {!demo && tryDemo}
+            </LiquidLoader>
         );
     }
 
@@ -47,37 +53,46 @@ function Connector({ peerId, connected, error }) {
             <div className="liquid-blob"></div>
 
             {/* Main Content Glass Panel */}
-            <div className="glass-panel" style={{ width: 'auto', minWidth: '320px', maxWidth: '400px', padding: '2.5rem' }}>
+            <div className="glass-panel demo-panel">
                 <div className="controller-header" style={{ marginBottom: '1.5rem' }}>
                     <img
                         alt="SnapShare Logo"
-                        src="https://raw.githubusercontent.com/voidful/SnapShare/master/website/public/logo512.png"
+                        src={process.env.PUBLIC_URL + '/logo512.png'}
                     />
                     <h2>SnapShare</h2>
                 </div>
 
-                <div className="qr-container" style={{ margin: '0 auto' }}>
-                    <QRCode value={connectionUrl} size={180} renderAs="svg" />
-                </div>
-
-                <div className="status" style={{ marginTop: '1.5rem' }}>
-                    {connected ? (
-                        <div className="controller-status connected">
-                            <span>✓</span>
-                            <span>手機已連線</span>
-                        </div>
-                    ) : (
-                        <div className="liquid-subtitle" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
-                            <span className="spinner" style={{ width: '12px', height: '12px', borderWidth: '2px' }}></span>
-                            等待手機掃描連線...
-                        </div>
-                    )}
-                </div>
-
-                <p className="liquid-subtitle" style={{ fontSize: '0.9rem', marginTop: '1rem', lineHeight: '1.5' }}>
-                    用手機掃描 QR Code<br />
-                    貼上連結，電腦自動開啟
-                </p>
+                {demo ? (
+                    <>
+                        <h3>本機試用 · 接收分頁</h3>
+                        <p>保持本頁開啟。在新分頁輸入一段文字，再回來複製。</p>
+                        <a className="pair-action" href={connectionUrl} target="_blank" rel="noopener noreferrer">
+                            開啟傳送分頁
+                        </a>
+                        <p>只在同一瀏覽器內試用，沒有連接手機。</p>
+                        <a className="demo-link" href={window.location.pathname}>切換到手機配對</a>
+                    </>
+                ) : (
+                    <>
+                        {local ? (
+                            <p>手機無法連到電腦的 localhost。請在電腦用同一網路可達的網址開啟本頁，或先在此瀏覽器試傳。</p>
+                        ) : (
+                            <>
+                                <div className="qr-container" style={{ margin: '0 auto' }}>
+                                    <QRCode value={connectionUrl} size={180} renderAs="svg" />
+                                </div>
+                                <p>手機掃碼，選「文字」再按「傳送文字」。</p>
+                            </>
+                        )}
+                        <label htmlFor="pair-link">配對連結 · 僅分享給自己的裝置</label>
+                        <input id="pair-link" className="pair-link" readOnly value={connectionUrl}
+                            onFocus={event => event.target.select()} />
+                        <a className="pair-action" href={connectionUrl} target="_blank" rel="noopener noreferrer">
+                            在新分頁配對
+                        </a>
+                        <p>{tryDemo}</p>
+                    </>
+                )}
             </div>
 
             <footer style={{ marginTop: '2rem', zIndex: 1 }}>

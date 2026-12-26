@@ -158,33 +158,3 @@ footer a:hover {
 footer a .icons {
     font-size: 20px;
 }
-
-/* Notes Display */
-.notes-overlay {
-    position: fixed;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.9);
-    color: white;
-    padding: 1.5rem 2.5rem;
-    border-radius: 16px;
-    font-size: 1.5rem;
-    max-width: 80%;
-    text-align: center;
-    z-index: 1000;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}

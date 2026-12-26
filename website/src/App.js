@@ -12,9 +12,10 @@ function App() {
 
     // Determine if this is the host (computer) or controller (phone)
     const isHost = !hostPeerId;
+    const demo = new URLSearchParams(window.location.search).has('demo');
 
     // Initialize peer connection
-    const { peerId, connected, error, sendData, onData, callPeer, onIncomingCall } = usePeer(isHost, hostPeerId);
+    const { peerId, connected, error, sendData, onData } = usePeer(isHost, hostPeerId, demo);
 
     return (
         <div className="App">
@@ -22,18 +23,18 @@ function App() {
                 {isHost ? (
                     <div>
                         {connected ? (
-                            <Panel onData={onData} callPeer={callPeer} />
+                            <Panel onData={onData} sendData={sendData} demo={demo} />
                         ) : (
-                            <Connector peerId={peerId} connected={connected} error={error} />
+                            <Connector demo={demo} peerId={peerId} connected={connected} error={error} />
                         )}
                     </div>
                 ) : (
                     <Controller
-                        peerId={peerId}
+                        demo={demo}
                         connected={connected}
                         error={error}
                         sendData={sendData}
-                        onIncomingCall={onIncomingCall}
+                        onData={onData}
                     />
                 )}
             </header>

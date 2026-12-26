@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="utf-8"/>
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico"/>
@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#000000"/>
     <meta
             name="description"
-            content="Web site created using create-react-app"
+            content="SnapShare · 從手機傳送文字、網址和簡報操作到電腦的網頁。"
     />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png"/>
     <!--
@@ -15,20 +15,19 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json"/>
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/simple-line-icons/2.4.1/css/simple-line-icons.min.css"/>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-127062540-7"></script>
+    <meta name="referrer" content="no-referrer" />
+    <!-- Only the regular landing page loads analytics. Never pass a pairing URL. -->
     <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
+        if (!location.search && !location.hash && location.protocol === 'https:') {
+            const loader = document.createElement('script');
+            loader.async = true;
+            loader.src = 'https://www.googletagmanager.com/gtag/js?id=UA-127062540-7';
+            document.head.appendChild(loader);
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { window.dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('config', 'UA-127062540-7');
         }
-
-        gtag('js', new Date());
-
-        gtag('config', 'UA-127062540-7');
     </script>
     <!--
       Notice the use of %PUBLIC_URL% in the tags above.

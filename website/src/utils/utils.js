@@ -3,7 +3,8 @@
  * @returns {string} Random alphanumeric token
  */
 export function generateToken() {
-    return Math.random().toString(36).substring(2);
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -32,8 +33,9 @@ export function getTokenFromUrl() {
  * @param {string} token - Room token
  * @returns {string} Full URL with token parameter
  */
-export function buildConnectionUrl(token) {
-    // Use the full URL without query params to include path like /SnapShare/
-    const baseUrl = window.location.href.split('?')[0];
-    return `${baseUrl}?token=${token}`;
+export function buildConnectionUrl(token, demo = false) {
+    const target = new URL(window.location.pathname, window.location.origin);
+    if (demo) target.searchParams.set('demo', '1');
+    target.searchParams.set('token', token);
+    return target.href;
 }

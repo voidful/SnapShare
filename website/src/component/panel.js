@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useState, useRef } from 'react';
 import './panel.css';
 import './liquid.css';
 import { normalizeUrl } from '../utils/utils';
+import { ReceivedNote } from './Notes';
 import DrawingCanvas from './DrawingCanvas';
 
 /**
@@ -73,8 +74,8 @@ const WindowFrame = ({
 /**
  * Panel component - Desktop Environment
  */
-function Panel({ onData, callPeer }) {
-    const [notes, setNotes] = useState('');
+function Panel({ onData, sendData, demo }) {
+    const [note, setNote] = useState(null);
     const [cursor, setCursor] = useState({ x: 50, y: 50, active: false });
 
     // Desktop State: History
@@ -107,14 +108,14 @@ function Panel({ onData, callPeer }) {
 
     // --- Window Management ---
 
-    const updateWindowState = (id, updates) => {
+    const updateWindowState = useCallback((id, updates) => {
         setWindowStates(prev => ({
             ...prev,
             [id]: { ...prev[id], ...updates }
         }));
-    };
+    }, []);
 
-    const bringToFront = (id) => {
+    const bringToFront = useCallback((id) => {
         setWindowStates(prev => {
             const maxZ = Math.max(...Object.values(prev).map(w => w.zIndex || 0));
             if (prev[id].zIndex === maxZ) return prev; // Already on top
@@ -123,12 +124,12 @@ function Panel({ onData, callPeer }) {
                 [id]: { ...prev[id], zIndex: maxZ + 1 }
             };
         });
-    };
+    }, []);
 
-    const openWindow = (id) => {
+    const openWindow = useCallback((id) => {
         updateWindowState(id, { isOpen: true, isMinimized: false });
         bringToFront(id);
-    };
+    }, [updateWindowState, bringToFront]);
 
     const closeWindow = (id) => {
         updateWindowState(id, { isOpen: false });
@@ -194,7 +195,7 @@ function Panel({ onData, callPeer }) {
                 h: Math.max(150, initialH + dy)
             });
         }
-    }, [windowStates]); // Added windowStates to dependencies to ensure updateWindowState has latest state
+    }, [updateWindowState]);
 
     const handleGlobalMouseUp = useCallback(() => {
         interactionRef.current = { type: null, targetId: null };
@@ -290,7 +291,7 @@ function Panel({ onData, callPeer }) {
         }
 
         // Handle other types...
-        if (data?.type === 'notes') setNotes(data.text || '');
+        if (data?.type === 'notes' && typeof data.text === 'string') setNote(data);
         if (data?.type === 'keyboard' && data?.key) {
             // Ensure focus is on iframe if browser is open
             if (windowStates.browser.isOpen && iframeRef.current) {
@@ -307,15 +308,27 @@ function Panel({ onData, callPeer }) {
             if (action === 'clear') canvasRef.current.clear();
         }
 
-    }, [simulateMouseEvent, callPeer]);
+    }, [simulateMouseEvent, openWindow, windowStates.browser.isOpen]);
 
     // Data Listener
     useEffect(() => {
-        onData(handleData);
+        return onData(handleData);
     }, [onData, handleData]);
 
 
     // --- Render ---
+
+    if (demo) {
+        return (
+            <div className="liquid-container">
+                <div className="glass-panel demo-panel">
+                    <h2>本機試用 · 接收分頁</h2>
+                    <p>在另一個分頁傳送文字，這裡會顯示最新一段。</p>
+                    <ReceivedNote note={note} sendData={sendData} />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="panel-container liquid-container">
@@ -453,7 +466,7 @@ function Panel({ onData, callPeer }) {
             )}
 
             {/* Notes Overlay */}
-            {notes && <div className="notes-overlay">{notes}</div>}
+            <ReceivedNote note={note} sendData={sendData} />
 
             {/* Drawing Canvas */}
             <DrawingCanvas ref={canvasRef} active={true} />

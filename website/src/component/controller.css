@@ -47,7 +47,7 @@
 }
 
 .controller-status.connected {
-    background: rgba(56, 239, 125, 0.15);
+    background: rgba(7, 33, 41, 0.86);
     border: 1px solid rgba(56, 239, 125, 0.3);
     color: #38ef7d;
 }
@@ -81,25 +81,31 @@
     }
 }
 
-/* Mode Tabs - Compact Icon Style */
+/* Wrapping the label below the icon keeps all five modes visible at 320px. */
 .mode-tabs {
+    box-sizing: border-box;
     display: flex;
-    gap: 0.5rem;
-    background: rgba(0, 0, 0, 0.2);
+    justify-content: center;
+    width: min(100%, 340px);
+    gap: 0.25rem;
+    background: rgba(7, 33, 41, 0.82);
     padding: 0.4rem;
     border-radius: 16px;
 }
 
 .mode-tab {
-    width: 48px;
-    height: 48px;
+    flex-direction: column;
+    flex: 1;
+    max-width: 64px;
+    height: 58px;
+    gap: 0.1rem;
     padding: 0;
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: #f0ffff;
     border-radius: 12px;
     cursor: pointer;
-    font-size: 1.3rem;
+    font-size: 0.85rem;
     transition: all 0.3s ease;
     display: flex;
     align-items: center;
@@ -112,8 +118,8 @@
 }
 
 .mode-tab.active {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    color: white;
+    background: #79f5bc;
+    color: #0b313a;
     box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
 }
 
@@ -520,7 +526,11 @@
 /* Notes Mode */
 .notes-mode {
     width: 100%;
-    max-width: 320px;
+    max-width: 360px;
+    box-sizing: border-box;
+    background: rgba(7, 33, 41, 0.8);
+    padding: 0.8rem;
+    border-radius: 1rem;
 }
 
 .notes-input {
@@ -539,7 +549,7 @@
 }
 
 .notes-input::placeholder {
-    color: rgba(255, 255, 255, 0.4);
+    color: #c2dadb;
 }
 
 .notes-input:focus {
@@ -558,6 +568,14 @@
 .notes-buttons .btn {
     flex: 1;
     margin-top: 0;
+    padding: 0.8rem 0.3rem;
+    min-height: 44px;
+    font-size: 1rem;
+}
+
+.notes-buttons .btn:not(.secondary) {
+    background: #79f5bc;
+    color: #0b313a;
 }
 
 /* Full Page Status (Connecting/Error) */
@@ -643,4 +661,82 @@
 /* Form display */
 form {
     display: contents;
+}
+.mode-tab span {
+    font-size: 1.15rem;
+}
+
+.notes-mode label, .note-status {
+    display: block;
+    margin: 0.45rem 0;
+    font-size: 1rem;
+    color: white;
+}
+
+.notes-buttons .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+@media (max-width: 370px), (max-height: 590px) {
+    .controller-container {
+        gap: 0.75rem;
+        padding: 0.9rem;
+    }
+
+    .controller-header {
+        flex-direction: row;
+    }
+
+    .controller-header img {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-height: 450px) and (min-width: 520px) {
+    .controller-container {
+        gap: 0.35rem;
+        padding: 0.35rem;
+    }
+
+    .controller-container .controller-header {
+        display: none;
+    }
+
+    .controller-status.connected {
+        padding: 0.25rem 1rem;
+    }
+
+    .mode-tabs {
+        width: min(100%, 440px);
+        padding: 0.2rem;
+    }
+
+    .mode-tab {
+        flex-direction: row;
+        max-width: 84px;
+        height: 44px;
+    }
+
+    .notes-mode {
+        max-width: 480px;
+        padding: 0.25rem 0.75rem 0.6rem;
+    }
+
+    .notes-input {
+        height: 76px;
+        min-height: 76px;
+        padding: 0.55rem;
+    }
+
+    .note-status, .notes-mode label, .notes-buttons {
+        margin: 0.3rem 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liquid-blob, .glass-panel, .desktop-environment {
+        animation: none;
+    }
 }
