@@ -4,6 +4,8 @@ Send a short note or a URL from your phone to an open browser tab on your comput
 The controller also has presentation, touchpad and drawing modes. The current web app
 uses React, PeerJS and WebRTC. It does not need a local Flask or Socket.IO backend.
 
+[Compose configuration](docker-compose.yml) · [Web client](website)
+
 ## Try text sharing on one computer
 
 From a checkout, use Node.js 22.13+ on the 22.x line or Node.js 24 LTS and npm.
